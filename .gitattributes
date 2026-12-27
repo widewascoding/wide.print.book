@@ -1,0 +1,13 @@
+# Normalize line endings in the repository (checkout may still use the platform default)
+* text=auto eol=lf
+
+# Binary files
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.epub binary
+*.exe binary
+*.dll binary
+*.zip binary

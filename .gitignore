@@ -1,0 +1,16 @@
+# Build output
+/target
+/build
+/samples/_out
+/artifacts
+/.qt
+/dist
+
+# Built launcher (CMake writes it to the project root)
+/wide.print.book.exe
+
+# Local editor / OS files
+*.user
+*.log
+Thumbs.db
+.DS_Store

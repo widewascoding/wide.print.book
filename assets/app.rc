@@ -1,0 +1,5 @@
+// Windows icon resources (shared by wide.print.book.shell.exe and wide.print.book.exe).
+// "app.ico" is found through the assets folder that both targets add as an include directory.
+#include <windows.h>
+
+IDI_APP_ICON ICON "app.ico"

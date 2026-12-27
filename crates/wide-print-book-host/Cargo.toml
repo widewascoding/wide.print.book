@@ -1,0 +1,19 @@
+[package]
+name = "wide-print-book-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI and JSON-RPC host for the wide.print.book EPUB toolkit"
+
+# Cargo does not allow '.' in binary target names, so the built file is
+# wide-print-book-cli.exe; tools\shell\build.ps1 copies it to wide.print.book.cli.exe
+# (the name the desktop shell looks for first).
+[[bin]]
+name = "wide-print-book-cli"
+path = "src/main.rs"
+
+[dependencies]
+wide-print-book-core = { path = "../wide-print-book-core" }
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true

@@ -1,0 +1,4 @@
+# Link with the rust-lld that ships inside the Rust toolchain, so no external
+# MinGW / MSVC linker has to be installed or configured.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "linker-flavor=ld.lld", "-C", "linker=rust-lld"]
