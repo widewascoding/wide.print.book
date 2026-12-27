@@ -234,7 +234,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_tabs->addTab(buildPreviewTab(), QStringLiteral("Preview"));
     m_tabs->addTab(buildSpellTab(), QStringLiteral("Spell check"));
     m_tabs->addTab(buildValidateTab(), QStringLiteral("Validate"));
-    m_tabs->addTab(buildLayoutTab(), QStringLiteral("A5 layout & print"));
+    m_tabs->addTab(buildLayoutTab(), QStringLiteral("A5 layout && print")); // && = literal & (a single & would make "p" a mnemonic)
     rightLayout->addWidget(m_tabs);
     rowLayout->addWidget(right, 1);
     vsplit->addWidget(mainRow);
@@ -298,6 +298,7 @@ void MainWindow::setThemeDark(bool dark) {
     }
     if (!m_lastValidation.isEmpty()) fillValidation(m_lastValidation);
     if (!m_report.isEmpty()) fillWarnings(m_report.value(QStringLiteral("warnings")).toArray());
+    fillRecentList(); // placeholder and missing-book colours follow the theme
     if (m_pages.hasPages()) renderPreviewPage(); // paper colour follows the theme
 }
 
@@ -347,8 +348,9 @@ QWidget *MainWindow::buildLeftPanel() {
     dv->addWidget(m_pathLabel);
 
     auto *line = new QFrame;
-    line->setFrameShape(QFrame::HLine);
-    line->setStyleSheet(QStringLiteral("color: rgba(128,128,128,60);"));
+    line->setObjectName(QStringLiteral("rule"));
+    line->setFrameShape(QFrame::NoFrame);
+    line->setFixedHeight(1);
     dv->addSpacing(2);
     dv->addWidget(line);
 
@@ -403,8 +405,11 @@ QWidget *MainWindow::buildLeftPanel() {
     m_recentList->setObjectName(QStringLiteral("recentList"));
     m_recentList->setSelectionMode(QAbstractItemView::SingleSelection);
     m_recentList->setFocusPolicy(Qt::NoFocus);
+    m_recentList->setWordWrap(true);
     m_recentList->setToolTip(QStringLiteral("Books opened recently — click one to open it again"));
-    v->addWidget(m_recentList, 1);
+    // The list hugs its entries (see fillRecentList) instead of stretching into a tall empty box.
+    v->addWidget(m_recentList, 0);
+    v->addStretch(1);
     connect(m_recentList, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
         const QString path = item ? item->data(Qt::UserRole).toString() : QString();
         if (!path.isEmpty()) openBookAsync(path);
@@ -1286,16 +1291,24 @@ void MainWindow::fillRecentList() {
         ph->setFlags(Qt::NoItemFlags);
         ph->setForeground(QBrush(Theme::colors().textFaint));
         m_recentList->addItem(ph);
-        return;
+    } else {
+        for (const QString &path : m_recent) {
+            const QFileInfo fi(path);
+            auto *item = new QListWidgetItem(fi.completeBaseName());
+            item->setData(Qt::UserRole, path);
+            item->setToolTip(QDir::toNativeSeparators(path));
+            if (!fi.exists()) item->setForeground(QBrush(Theme::colors().textFaint));
+            m_recentList->addItem(item);
+        }
     }
-    for (const QString &path : m_recent) {
-        const QFileInfo fi(path);
-        auto *item = new QListWidgetItem(fi.completeBaseName());
-        item->setData(Qt::UserRole, path);
-        item->setToolTip(QDir::toNativeSeparators(path));
-        if (!fi.exists()) item->setForeground(QBrush(Theme::colors().textFaint));
-        m_recentList->addItem(item);
+    // Size the list to its rows (bounded) so one or two recent books do not leave a huge empty box.
+    int height = 12;
+    const int fallbackRow = qMax(28, m_recentList->fontMetrics().height() + 14);
+    for (int i = 0; i < m_recentList->count(); ++i) {
+        const int rowHeight = m_recentList->sizeHintForRow(i);
+        height += rowHeight > 0 ? rowHeight : fallbackRow;
     }
+    m_recentList->setFixedHeight(qBound(40, height, 236));
 }
 
 void MainWindow::addRecentBook(const QString &path) {

@@ -25,6 +25,11 @@ struct Colors {
     QColor inputBg;
     QColor hoverBg;
     QColor cardBg;
+    QColor onAccent;     // text / check marks drawn on top of accent fills
+    QColor accentHover;  // hovered primary button
+    QColor surround;     // canvas around the previewed page
+    QColor scroll;       // scrollbar thumb, resting
+    QColor scrollHover;  // scrollbar thumb hover, unchecked control borders
 };
 
 bool isDark();

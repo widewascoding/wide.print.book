@@ -1,5 +1,18 @@
 <RCC>
     <qresource prefix="/">
         <file alias="app.ico">../assets/app.ico</file>
+        <!-- Small UI glyphs for the stylesheet (combobox/spin arrows, check box/radio marks). -->
+        <file alias="icons/chevron-down.png">icons/chevron-down.png</file>
+        <file alias="icons/chevron-down@2x.png">icons/chevron-down@2x.png</file>
+        <file alias="icons/chevron-up.png">icons/chevron-up.png</file>
+        <file alias="icons/chevron-up@2x.png">icons/chevron-up@2x.png</file>
+        <file alias="icons/check-dark.png">icons/check-dark.png</file>
+        <file alias="icons/check-dark@2x.png">icons/check-dark@2x.png</file>
+        <file alias="icons/check-light.png">icons/check-light.png</file>
+        <file alias="icons/check-light@2x.png">icons/check-light@2x.png</file>
+        <file alias="icons/radio-dark.png">icons/radio-dark.png</file>
+        <file alias="icons/radio-dark@2x.png">icons/radio-dark@2x.png</file>
+        <file alias="icons/radio-light.png">icons/radio-light.png</file>
+        <file alias="icons/radio-light@2x.png">icons/radio-light@2x.png</file>
     </qresource>
 </RCC>
