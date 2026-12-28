@@ -672,4 +672,4 @@ MIT - see [LICENSE](LICENSE). The bundled dictionary `data/words.txt` comes from
 ## Contributors
 
 - **Wide** ([@widewascoding](https://github.com/widewascoding)) — creator and maintainer
-- **Claude** (Anthropic) — AI contributor
+- **DeepSeek** — AI contributor
