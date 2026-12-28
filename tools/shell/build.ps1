@@ -26,8 +26,28 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not $SkipHost) {
     $cargo = (Get-Command cargo -ErrorAction SilentlyContinue)
     if (-not $cargo) { throw 'cargo not found on PATH (needed to build the Rust host; pass -SkipHost to skip)' }
-    & $cargo.Source build -p wide-print-book-host --release --manifest-path (Join-Path $root 'Cargo.toml')
-    if ($LASTEXITCODE -ne 0) { throw "cargo build -p wide-print-book-host --release failed ($LASTEXITCODE)" }
+    # Remap the machine's user-profile / cargo-home paths out of panic-location strings so the
+    # release host (committed in portable\ and shipped in the zip) does not carry a local user
+    # name. CARGO_ENCODED_RUSTFLAGS overrides .cargo\config.toml's target rustflags, so repeat
+    # the rust-lld linker flags here.
+    $savedRustFlags = $env:CARGO_ENCODED_RUSTFLAGS
+    $rustFlags = @('-C', 'linker-flavor=ld.lld', '-C', 'linker=rust-lld')
+    $remapFrom = @()
+    if ($env:CARGO_HOME) { $remapFrom += $env:CARGO_HOME }
+    if ($env:USERPROFILE) { $remapFrom += $env:USERPROFILE }
+    foreach ($p in ($remapFrom | Select-Object -Unique)) {
+        $rustFlags += "--remap-path-prefix=$p=cargo"
+        $rustFlags += "--remap-path-prefix=$($p -replace '\\', '/')=cargo"
+    }
+    $env:CARGO_ENCODED_RUSTFLAGS = $rustFlags -join [char]31
+    try {
+        & $cargo.Source build -p wide-print-book-host --release --manifest-path (Join-Path $root 'Cargo.toml')
+        $cargoExit = $LASTEXITCODE
+    } finally {
+        if ($null -eq $savedRustFlags) { Remove-Item Env:CARGO_ENCODED_RUSTFLAGS -ErrorAction SilentlyContinue }
+        else { $env:CARGO_ENCODED_RUSTFLAGS = $savedRustFlags }
+    }
+    if ($cargoExit -ne 0) { throw "cargo build -p wide-print-book-host --release failed ($cargoExit)" }
     # Cargo does not allow '.' in binary target names, so the built file is wide-print-book-cli.exe.
     # Copy it to the dotted name the desktop shell (and the docs) use.
     $hostSrc = Join-Path $root 'target\release\wide-print-book-cli.exe'
