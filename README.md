@@ -668,3 +668,8 @@ them on 64-bit Windows.
 
 MIT - see [LICENSE](LICENSE). The bundled dictionary `data/words.txt` comes from
 [dwyl/english-words](https://github.com/dwyl/english-words) (Unlicense).
+
+## Contributors
+
+- **Wide** ([@widewascoding](https://github.com/widewascoding)) — creator and maintainer
+- **Claude** (Anthropic) — AI contributor
